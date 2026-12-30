@@ -1,84 +1,168 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>工地定點拍照</title>
-<meta name="claude:search" content="A phone tool for construction site progress photos. A person picks a floor plan, taps a numbered photo point with a direction arrow, and the phone camera opens; photos are filed under that point and a table of all points fills itself in. White plan drawings with red markers under a safety-yellow header. Also: site photo log, floor plan photo points, 工地照片, 施工進度照片.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="工地拍照"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#ffd21f">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161614);--ink:light-dark(#141412,#f3f1ea);--soft:light-dark(#efeee9,#2a2925);--line:light-dark(#cfcdc4,#45433c);--mut:light-dark(#5d5b53,#b5b2a6);--y:#ffd21f;--red:light-dark(#cf2222,#ff5a4d);--ok:light-dark(#141412,#f3f1ea)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;white-space:nowrap}
-button:focus-visible,input:focus-visible,select:focus-visible,.pin:focus-visible{outline:3px solid #1a6dff;outline-offset:2px}
-.go{background:var(--red);border-color:var(--red);color:light-dark(#fff,#161614);font-weight:700}
-header{padding-top:max(6px,env(safe-area-inset-top,0px))!important;background:var(--y);color:#141412;display:flex;align-items:center;gap:8px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px 16px;--claude-color:#141412}
-h1{font-size:18px;line-height:1.2;margin:0 auto 0 0}
-header button{background:none;border-color:transparent;padding:0 10px;font-weight:500}
-header button[aria-pressed=true]{background:#141412;color:#fff}
-#floors{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);flex:none}
-#floors button{flex:none}#floors [aria-pressed=true],#modes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#msg{padding:8px 16px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-main{flex:1;position:relative;display:flex;overflow:hidden}
-#map{flex:1;position:relative;overflow:hidden;touch-action:none;background:light-dark(#fff,#161614);user-select:none;-webkit-user-select:none;cursor:grab}
-#img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #img{filter:invert(.91)}}:root[data-theme=dark] #img{filter:invert(.91)}
-.pin{position:absolute;left:0;top:0;width:48px;height:48px;min-height:0;margin:-24px 0 0 -24px;padding:0;border:0;background:none;border-radius:50%;color:var(--red);touch-action:none}
-.pin svg{position:absolute;left:-26px;top:-26px;width:100px;height:100px;pointer-events:none;overflow:visible}
-.pin span{position:absolute;left:50%;top:39px;transform:translateX(-50%);background:var(--bg);border:1.5px solid currentColor;border-radius:4px;padding:0 5px;font-size:13px;line-height:19px;font-weight:700}
-.pin.up span{top:-11px}.pin.done{color:var(--ok)}.pin.sel{z-index:3}.pin.sel span{background:var(--y);color:#141412}
-#knob{position:absolute;left:0;top:0;width:44px;height:44px;min-height:0;margin:-22px 0 0 -22px;border-radius:50%;background:var(--y);border:3px solid #141412;z-index:4;padding:0;touch-action:none;color:#141412}
-#zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px;z-index:5}#zoom button{width:44px;padding:0;font-size:20px}
-#modes{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;z-index:5;flex-wrap:wrap}
-#stat{margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px}
-#sheet{width:380px;border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px;background:var(--bg);z-index:6}
-@media(max-width:800px){#sheet{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:64%;border:0;border-top:3px solid var(--ink);padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-h2{font-size:22px;line-height:1.25;margin:0 auto 0 0}
-label{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
-input:not([type=range]),select{display:block;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
-p{margin:8px 0;max-width:60ch}.mut{color:var(--mut);font-size:14px}
-#pics{display:flex;gap:8px;overflow-x:auto;margin-top:10px}#pics button{flex:none;height:auto;padding:0;border:0;text-align:left;font-size:13px}#pics img{display:block;height:110px;width:110px;object-fit:cover;border-radius:4px;background:var(--soft)}
-#table{flex:1;overflow:auto;padding:12px 16px 40px}
-#table .row{margin-bottom:10px}#q{max-width:260px}#scope{width:auto}
-table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;border-bottom:2px solid var(--ink);padding:8px}td{border-bottom:1px solid var(--line);padding:6px 8px}
-td button{color:var(--red);font-weight:700;padding:0 8px}
-dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);width:min(94vw,560px);max-height:92%;padding:16px}dialog::backdrop{background:#000a}
-#shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}figure{margin:0;font-size:14px}figure img,#big{display:block;width:100%;max-height:56vh;object-fit:contain;background:var(--soft)}
-.site{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-top:8px}
-#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;background:#141412;color:#fff;border-radius:6px;padding:6px 8px 6px 14px;z-index:9;display:flex;gap:8px;align-items:center;max-width:92vw}#toast button{background:none;color:var(--y);border:0}
-#live{position:fixed;inset:0;z-index:20;background:#000;color:#fff}#vid,#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#ghost{opacity:.38;pointer-events:none}
-#lTop{position:absolute;left:0;right:0;top:0;display:flex;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) 12px 12px;background:#000a}#lTop b{display:block;font-size:18px}#lErr{margin:4px 0;color:var(--y)}
-#mini{position:relative;flex:none;width:120px;height:120px;border-radius:6px;background-color:#fff;background-repeat:no-repeat;color:#cf2222}#mini svg{position:absolute;left:10px;top:10px;width:100px;height:100px}
-#lBar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:14px 12px max(18px,env(safe-area-inset-bottom,0px));background:#000a}#lBar button{background:#000;color:#fff;border-color:#fff8}#lBar [aria-pressed=true]{background:var(--y);color:#141412}#lBar #lGo{background:#fff;color:#141412;font-weight:700;min-height:64px;padding:0 26px;border-radius:32px}#lGo:disabled{opacity:.4}
-@media(max-width:600px){h1{font-size:16px}header{gap:2px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut)}.stack td:empty{display:none}}
-</style></head><body>
-<header><h1>工地定點拍照</h1><button id="vMap" aria-pressed="true">平面圖</button><button id="vTab" aria-pressed="false">表格</button><button id="vSet">設定</button></header>
-<div id="floors" aria-label="樓層"></div>
-<div id="msg" role="status">讀取中…</div>
-<main>
-<div id="map"><img id="img" alt=""><div id="pins"></div><button id="knob" aria-label="拖曳調整拍照方向" hidden></button>
-<div id="zoom"><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button><button id="zf" aria-label="顯示整張圖" style="font-size:14px">全圖</button></div>
-<div id="modes"><button id="mShoot" aria-pressed="true">拍照</button><button id="mEdit" aria-pressed="false">編輯定位點</button><span id="stat"></span></div></div>
-<section id="table" hidden><div class="row"><input id="q" type="search" placeholder="搜尋編號、位置或工項" aria-label="搜尋"><select id="scope" aria-label="範圍"><option value="all">全部樓層</option><option value="one">目前樓層</option></select><button id="csv" hidden>匯出表格（CSV）</button></div>
-<table class="stack"><thead><tr><th>編號</th><th>樓層</th><th>位置</th><th>方向</th><th>工項</th><th>最近拍照</th><th>張數</th><th>備註</th></tr></thead><tbody id="rows"></tbody></table><p id="none" class="mut" hidden>沒有符合的定位點。</p></section>
-<aside id="sheet" hidden><div class="row"><h2 id="sNum"></h2><button id="sX">關閉</button></div><p id="sWhere"></p>
-<div class="row"><button class="go" id="sShoot">拍照</button><button id="sEdit">編輯</button></div>
-<div id="form"><label for="fName">位置名稱</label><input id="fName"><label for="fDir">拍照方向 <b id="dTxt"></b></label><input id="fDir" type="range" min="0" max="355" step="5"><label for="fItem">工項</label><input id="fItem"><label for="fNote">備註</label><input id="fNote"><p class="mut">拖曳紅點可以移動位置，拖曳黃色圓鈕可以轉方向。修改後自動儲存。</p><button id="fDel">刪除這個定位點</button></div>
-<div id="pics"></div></aside>
-<div id="toast" role="status" hidden><span></span><button hidden>復原</button></div>
-</main>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>工地定點拍照</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="工地拍照">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- 登入前 -->
+<div id="gate" hidden>
+  <div id="brand">
+    <svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#141412" stroke-width="1.5" opacity=".38"><path d="M-40 60H190V-20M190 60H300M330 60H440M-40 178H112M150 178H440M112 178V252M300 60V178M236 178V252"/><path d="M112 178a38 38 0 0 1 38-38v38M330 60a30 30 0 0 0-30 30" stroke-dasharray="4 4"/></g>
+      <g fill="#141412" opacity=".38"><path d="M184 54h12v12h-12zM294 54h12v12h-12zM294 172h12v12h-12zM106 172h12v12h-12z"/></g>
+      <g transform="translate(232 122) rotate(-52)"><path d="M0 0L-58-100A116 116 0 0 1 58-100Z" fill="#cf2222" opacity=".2"/><path d="M0 0V-84" stroke="#cf2222" stroke-width="9"/><path d="M0-116L-19-80H19Z" fill="#cf2222"/></g><circle cx="232" cy="122" r="24" fill="#cf2222" stroke="#ffd21f" stroke-width="5"/>
+    </svg>
+    <h1>工地定點拍照</h1>
+  </div>
+  <div id="forms">
+    <p id="demo" class="note" hidden></p>
+    <form id="gLogin" hidden>
+      <h2>登入</h2>
+      <label for="lUser">帳號</label><input id="lUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="lPass">密碼</label><div class="pass"><input id="lPass" name="password" type="password" autocomplete="current-password"><button type="button" id="peek" aria-pressed="false">顯示</button></div>
+      <p id="logErr" class="err" role="alert"></p>
+      <button class="go wide" id="logOk">登入</button>
+      <p id="lWait" class="mut" role="status"></p>
+      <p class="mut">登入後會依帳號進入使用端、檢查員或管理員。忘記密碼請找管理員重設。</p>
+      <button type="button" class="plain" id="changeServer" hidden>更改後台網址</button>
+    </form>
+    <form id="gSetup" hidden>
+      <h2>第一次設定</h2>
+      <p>設定三組帳號密碼。設定碼在 Apps Script 執行「初始化」後的紀錄裡，只能用一次。</p>
+      <label for="setCode">設定碼</label><input id="setCode" inputmode="numeric" autocomplete="off">
+      <div id="setAcc"></div>
+      <p id="setErr" class="err" role="alert"></p>
+      <button class="go wide" id="setOk">建立三組帳號</button>
+    </form>
+    <form id="gServer" hidden>
+      <h2>連接後台</h2>
+      <p>貼上 Apps Script 的「網頁應用程式網址」。每支手機只要貼一次；網址請向管理員索取。</p>
+      <label for="srvUrl">後台網址</label><input id="srvUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+      <p id="srvErr" class="err" role="alert"></p>
+      <button class="go wide" id="srvOk">連接</button>
+    </form>
+  </div>
+</div>
+
+<!-- 登入後 -->
+<div id="main" hidden>
+  <header><h1>工地定點拍照</h1><span id="role"></span><nav id="tabs" aria-label="分頁"></nav><button id="acc" aria-label="帳號選單"><span id="me"></span></button></header>
+  <div id="msg" role="status" hidden></div>
+
+  <main>
+    <section id="v-map">
+      <div id="floors" aria-label="樓層"></div>
+      <div id="stage">
+        <div id="map"><img id="img" alt=""><div id="pins"></div><button id="knob" aria-label="拖曳調整拍照方向" hidden>↻</button>
+          <div id="zoom"><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button><button id="zf" aria-label="顯示整張圖">全圖</button></div>
+          <div id="modes"><button id="mShoot" aria-pressed="true">拍照</button><button id="mEdit" aria-pressed="false">編輯定位點</button><span id="stat"></span></div>
+        </div>
+        <aside id="sheet" hidden>
+          <div class="row"><h2 id="sNum"></h2><button id="sX">關閉</button></div>
+          <p id="sWhere"></p><p id="sRedo" class="redo" hidden></p>
+          <div class="row"><button class="go" id="sShoot">拍照</button><button id="sEdit">編輯</button><button class="go" id="sDone" hidden>完成編輯</button></div>
+          <div id="form" hidden>
+            <label for="fName">位置名稱</label><input id="fName" maxlength="60">
+            <label for="fDir">拍照方向 <b id="dTxt"></b></label><div id="dirs" role="group" aria-label="快速選方向"></div><input id="fDir" type="range" min="0" max="355" step="5">
+            <label for="fItem">工項</label><input id="fItem" maxlength="60"><label for="fNote">備註</label><input id="fNote" maxlength="300">
+            <p class="mut">拖曳紅點可以移動位置，拖曳黃色 ↻ 圓鈕可以轉方向。扇形是大約拍得到的範圍。修改後自動儲存。</p>
+            <button id="fDel">刪除這個定位點</button>
+          </div>
+          <div id="pics"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="v-todo" class="page" hidden><h2 id="tHead"></h2><p id="tSub" class="mut"></p><div id="tList"></div></section>
+
+    <section id="v-list" class="page" hidden>
+      <div class="bar"><div id="oBy" class="seg" role="group" aria-label="整理方式"><button data-by="point">依定位點</button><button data-by="day">依日期</button></div><input id="q" type="search" placeholder="搜尋編號、位置或工項" aria-label="搜尋"></div>
+      <details id="fBox"><summary>篩選</summary><div class="bar filters">
+        <label>樓層<select id="scope"></select></label>
+        <label>檢查結果<select id="fStatus"><option value="">全部</option><option>待檢查</option><option>合格</option><option>需重拍</option><option>待上傳</option><option value="none">沒有照片</option></select></label>
+        <label>從<input id="dFrom" type="date"></label><label>到<input id="dTo" type="date"></label>
+        <span class="quick"><button id="rToday">今天</button><button id="rMonth">本月</button><button id="rAll">清除條件</button></span>
+      </div></details>
+      <div id="sum"></div>
+      <div id="byPoint"><table class="stack"><thead><tr><th>編號</th><th>樓層</th><th>位置</th><th>方向</th><th>工項</th><th>最近拍照</th><th>張數</th><th>檢查結果</th><th>備註</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div id="byDay" hidden></div>
+      <p id="none" class="mut" hidden></p>
+      <div class="row foot"><button id="csvP">匯出定位點整理（CSV）</button><button id="csvS">匯出照片清單（CSV）</button></div>
+    </section>
+
+    <section id="v-admin" class="page" hidden>
+      <div class="cols">
+        <div><h2>帳號</h2><p id="uErr" class="err" role="alert"></p><ul id="users" class="list"></ul><button class="go" id="uAdd">新增帳號</button></div>
+        <div><h2>平面圖</h2><ul id="plist" class="list"></ul><button class="go" id="impOpen">匯入圖面（PDF、圖片）</button><p class="mut">自動轉成 PNG、套同一個圖框、從檔名帶入樓層。</p></div>
+        <div><h2>編號</h2><p class="mut">編號由基地代號、樓層和流水號組成。改代號後，所有編號會一起更新，照片不受影響。</p><div id="sites"></div><label class="pair"><span>流水號位數</span><select id="digits"><option>2</option><option>3</option></select></label></div>
+        <div><h2>備份</h2><p class="mut">備份檔包含平面圖、定位點、照片和檢查結果。舊版 App 和舊版網頁匯出的備份也能匯入。帳號密碼不在備份裡。</p>
+          <div id="oldBox" class="note" hidden><p id="oldTxt"></p><button id="oldGo">搬進新系統</button></div>
+          <label for="bOver">匯入時，已經有的平面圖和定位點</label><select id="bOver"><option value="0">保留目前的內容</option><option value="1">改用備份檔的內容</option></select>
+          <p id="bErr" role="status"></p><div class="row"><button id="bOut">匯出備份</button><button id="bIn">匯入備份</button></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <input id="cam" type="file" accept="image/*" capture="environment" hidden aria-label="拍照">
 <input id="bFile" type="file" accept=".zip,application/zip" hidden aria-label="選擇備份檔">
-<div id="live" role="dialog" aria-label="拍照" hidden><video id="vid" playsinline muted></video><img id="ghost" alt="上次的照片，半透明" hidden><div id="lTop"><div id="mini"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="mArrow"><path d="M50 50V14" stroke="currentColor" stroke-width="5"/><path d="M50 0L40 18h20z" fill="currentColor"/></g><circle cx="50" cy="50" r="11" fill="currentColor" stroke="#fff" stroke-width="2.5"/></svg></div><div><b id="lNum"></b><span id="lDir"></span><p id="lErr" role="alert"></p></div></div><div id="lBar"><button id="lX">取消</button><button id="lGo">拍照</button><button id="lCam">手機相機</button><button id="lGhost" aria-pressed="false">疊上次照片</button></div></div>
-<dialog id="review"><h2 id="rNum"></h2><div id="shots"><figure><img id="rNew" alt="這次拍的照片">這次</figure><figure id="rOldF"><img id="rOld" alt="上次拍的照片"><span></span></figure></div><label for="rNote">說明（可不填）</label><input id="rNote"><div class="row" style="margin-top:12px"><button class="go" id="rOk" autofocus>儲存</button><button id="rRe">重拍</button><button id="rNo">不要這張</button></div></dialog>
-<dialog id="view"><h2 id="wNum"></h2><p id="wTxt"></p><img id="big" alt=""><div class="row" style="margin-top:12px"><button id="wSave" hidden>下載照片</button><button id="wDel">刪除照片</button><button id="wX">關閉</button></div></dialog>
-<dialog id="setd"><h2>設定</h2><p class="mut">編號由基地代號、樓層和流水號組成。改代號後，所有編號會一起更新，照片不受影響。</p><div id="sites"></div>
-<label for="digits">流水號位數</label><select id="digits"><option>2</option><option>3</option></select>
-<label for="liveS">點定位點後開啟</label><select id="liveS"><option value="0">手機內建相機（畫質較好）</option><option value="1">即時鏡頭，顯示方向和上次照片</option></select>
-<h2 style="margin-top:22px">平面圖</h2><div id="plist"></div>
-<h2 style="margin-top:22px;font-size:18px">新增樓層</h2><label for="nSite">基地</label><input id="nSite" list="sl"><datalist id="sl"></datalist><label for="nFloor">樓層，例如 2F</label><input id="nFloor"><label for="nCopy">複製定位點</label><select id="nCopy"></select><label for="nFile">平面圖圖片（PNG 或 JPG）</label><input id="nFile" type="file" accept="image/png,image/jpeg" style="padding-top:8px"><p id="nErr" role="alert"></p><button class="go" id="nAdd">新增樓層</button>
-<h2 style="margin-top:22px;font-size:18px">備份</h2><p class="mut">備份檔包含平面圖、定位點、表格和照片。網頁版和手機 APP 可以互相匯入。</p><label for="bOver">匯入時，已經有的定位點</label><select id="bOver"><option value="0">保留目前的內容</option><option value="1">改用備份檔的內容</option></select><p id="bErr" role="status"></p><div class="row"><button id="bOut" hidden>匯出備份</button><button id="bIn">匯入備份</button></div><div class="row" style="margin-top:22px"><button id="setX">關閉</button></div></dialog>
-<input id="swap" type="file" accept="image/png,image/jpeg" hidden aria-label="更換底圖">
-<script src="local.js"></script><script src="app.js"></script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
+
+<div id="live" role="dialog" aria-label="拍照" hidden><video id="vid" playsinline muted></video><img id="ghost" alt="上次的照片，半透明" hidden>
+  <div id="lTop"><div id="mini"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="mArrow"><path d="M50 50L29.2 14A41.6 41.6 0 0 1 70.8 14Z" fill="currentColor" opacity=".25"/><path d="M50 50V14" stroke="currentColor" stroke-width="5"/><path d="M50 0L40 18h20z" fill="currentColor"/></g><circle cx="50" cy="50" r="11" fill="currentColor" stroke="#fff" stroke-width="2.5"/></svg></div><div><b id="lNum"></b><span id="lDir"></span><p id="lErr" role="alert"></p></div></div>
+  <div id="lBar"><button id="lX">取消</button><button id="lGo">拍照</button><button id="lCam">手機相機</button><button id="lGhost" aria-pressed="false">疊上次照片</button></div></div>
+
+<dialog id="review"><h2 id="rNum"></h2><div id="shots"><figure><img id="rNew" alt="這次拍的照片"><figcaption>這次</figcaption></figure><figure id="rOldF"><img id="rOld" alt="上次拍的照片"><figcaption></figcaption></figure></div>
+  <label for="rNote">說明（可不填）</label><input id="rNote" maxlength="300"><div class="row foot"><button class="go" id="rOk" autofocus>儲存</button><button id="rRe">重拍</button><button id="rNo">不要這張</button></div></dialog>
+
+<dialog id="view"><div class="row"><h2 id="wNum"></h2><span id="wPos" class="mut"></span><button id="wX">關閉</button></div>
+  <div id="wPic"><img id="big" alt=""><button id="wPrev" aria-label="上一張">‹</button><button id="wNext" aria-label="下一張">›</button></div>
+  <p><b id="wMark" class="mark"></b> <span id="wTxt"></span></p><p id="wSay"></p>
+  <div id="judge"><label for="jTxt">檢查意見（需重拍時必填）</label><input id="jTxt" maxlength="300"><p id="jErr" class="err" role="alert"></p><div class="row"><button id="jOk">合格</button><button id="jNo">需重拍</button><button id="jClear" hidden>改回待檢查</button></div></div>
+  <div class="row foot"><button id="wSave">下載照片</button><button id="wDel">刪除照片</button></div></dialog>
+
+<dialog id="menu"><div class="row"><h2 id="mName"></h2><button id="menuX">關閉</button></div><p id="mRole"></p>
+  <div id="camSet"><label for="liveS">按「拍照」後開啟</label><select id="liveS"><option value="0">手機內建相機（畫質較好）</option><option value="1">即時鏡頭，顯示方向和上次照片</option></select></div>
+  <details id="pwBox"><summary>更改密碼</summary><form id="pwForm"><label for="pwOld">目前的密碼</label><input id="pwOld" type="password" autocomplete="current-password"><label for="pwNew">新密碼（至少 8 個字）</label><input id="pwNew" type="password" autocomplete="new-password"><label for="pwNew2">再輸入一次新密碼</label><input id="pwNew2" type="password" autocomplete="new-password"><p id="pwErr" class="err" role="alert"></p><button class="go" id="pwOk">更改密碼</button></form></details>
+  <div class="row foot"><button id="logout">登出</button><span id="ver" class="mut"></span></div></dialog>
+
+<dialog id="userD"><form id="uForm"><h2 id="uTitle"></h2>
+  <label for="uName">姓名（會記在照片上）</label><input id="uName" maxlength="30" autocomplete="off"><label for="uLogin">帳號（英文或數字，3 個字以上）</label><input id="uLogin" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <label for="uRole">角色</label><select id="uRole"><option value="field">使用端：拍照、補拍</option><option value="inspector">檢查員：檢查照片</option><option value="admin">管理員：全部功能</option></select>
+  <label for="uPass">密碼</label><input id="uPass" type="password" autocomplete="new-password"><label for="uPass2">再輸入一次密碼</label><input id="uPass2" type="password" autocomplete="new-password"><p id="uPassHint" class="mut"></p>
+  <label class="check"><input id="uActive" type="checkbox"> 啟用（取消勾選就不能登入）</label><p id="uFormErr" class="err" role="alert"></p>
+  <div class="row foot"><button class="go" id="uOk">儲存</button><button type="button" id="uX">取消</button></div></form></dialog>
+
+<dialog id="imp"><h2>匯入圖面</h2><p class="mut">選 PDF 或圖片。同一個基地第一次框出範圍（例如柱線外框），之後每層自動用同一個框裁切，各層就會對齊。</p>
+  <label for="iFile">圖面檔（PDF、PNG 或 JPG）</label><input id="iFile" type="file" accept="application/pdf,.pdf,image/png,image/jpeg"><label id="iPageL" hidden>頁次<select id="iPage"></select></label>
+  <div class="two"><label>基地<input id="iSite" list="sl" maxlength="40"></label><label>樓層，從檔名帶入<input id="iFloor" maxlength="20"></label></div><datalist id="sl"></datalist>
+  <p id="iWhat"></p><div id="iWrap" hidden><canvas id="iCan" aria-label="圖面預覽，拖曳可以框出範圍"></canvas><div id="iBox" hidden></div></div><p id="iInfo" class="mut" role="status"></p>
+  <div class="row" id="iTools" hidden><button id="iRe">重新框選</button><button id="iAll">這次用整張</button></div><label id="iCopyL">複製定位點<select id="iCopy"></select></label><p id="iErr" class="err" role="alert"></p>
+  <div class="row foot"><button class="go" id="iOk">新增這個樓層</button><button id="iX">取消</button></div></dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>復原</button></div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/api.js"></script>
+<script src="js/data.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/map.js"></script>
+<script src="js/organize.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>
